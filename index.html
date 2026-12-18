@@ -1,0 +1,1121 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ตะกร้าคณิตคิดไว</title>
+
+<style>
+:root {
+  --main: #5846da;
+  --bg: #dff4ff;
+  --good: #159957;
+  --bad: #d93636;
+  --yellow: #ffe45c;
+  --white: #ffffff;
+  --shadow: 0 7px 0 rgba(0,0,0,.13);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Tahoma, "Noto Sans Thai", sans-serif;
+  background: var(--bg);
+  color: #202033;
+  min-height: 100vh;
+  line-height: 1.5;
+}
+
+button {
+  font: inherit;
+  font-size: 17px;
+  border: 0;
+  border-radius: 16px;
+  padding: 14px 22px;
+  cursor: pointer;
+  transition: .15s;
+}
+
+button:focus-visible {
+  outline: 4px solid #ffb000;
+  outline-offset: 4px;
+}
+
+button:disabled { opacity: .5; cursor: wait; }
+
+.primary {
+  background: var(--main);
+  color: white;
+  box-shadow: var(--shadow);
+  font-weight: bold;
+}
+
+.secondary {
+  background: white;
+  color: var(--main);
+  box-shadow: var(--shadow);
+}
+
+.screen {
+  display: none;
+  min-height: 100vh;
+  padding: 24px;
+}
+
+.screen.active { display: flex; }
+
+#home, #practice, #result {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.home-card, .result-card, .practice-card {
+  background: rgba(255,255,255,.96);
+  border-radius: 26px;
+  padding: 35px;
+  width: min(100%, 560px);
+  box-shadow: 0 10px 0 rgba(0,0,0,.12);
+}
+
+h1 { font-size: clamp(28px,5vw,44px); margin: 8px 0; }
+h2 { font-size: 25px; }
+
+.home-icon { font-size: 76px; }
+
+.home-buttons {
+  display: grid;
+  gap: 15px;
+  margin-top: 25px;
+}
+
+.link-btn {
+  background: none;
+  color: var(--main);
+  text-decoration: underline;
+  box-shadow: none;
+}
+
+#game {
+  position: relative;
+  overflow: hidden;
+  flex-direction: column;
+  align-items: center;
+  background: var(--bg);
+  gap: 18px;
+}
+
+#camera {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+  z-index: 0;
+}
+
+#game.camera-mode #camera { display: block; }
+
+.game-overlay {
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.hud {
+  width: min(100%, 900px);
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.badge {
+  background: rgba(255,255,255,.96);
+  border-radius: 14px;
+  padding: 10px 16px;
+  font-weight: bold;
+  box-shadow: var(--shadow);
+}
+
+.timer-track {
+  height: 7px;
+  background: #ddd;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-top: 5px;
+  width: 100%;
+}
+
+#timerBar {
+  height: 100%;
+  width: 100%;
+  background: var(--good);
+  transition: width .2s linear;
+}
+
+#timerBar.low { background: var(--bad); }
+
+.question-card {
+  background: rgba(255,255,255,.96);
+  border-radius: 25px;
+  padding: 24px;
+  width: min(100%, 760px);
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+
+#questionText {
+  font-size: clamp(20px,4vw,29px);
+  font-weight: bold;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  width: min(100%, 760px);
+}
+
+.choice {
+  min-height: 90px;
+  border: 4px solid white;
+  color: #222;
+  box-shadow: 0 7px 0 rgba(0,0,0,.18);
+  font-weight: bold;
+  position: relative;
+}
+
+.choice:nth-child(1) { background: #f9ca55; }
+.choice:nth-child(2) { background: #7ed8bc; }
+
+.choice.hovered, .choice.selected {
+  outline: 5px solid var(--main);
+  transform: translateY(-5px);
+  filter: brightness(1.08);
+}
+
+.choice .letter {
+  display: inline-flex;
+  width: 35px;
+  height: 35px;
+  background: white;
+  border-radius: 50%;
+  align-items: center;
+  justify-content: center;
+  margin-right: 8px;
+}
+
+.basket-area {
+  margin-top: auto;
+  padding: 10px 0 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+#basket {
+  width: 250px;
+  min-height: 115px;
+  border-radius: 25px;
+  background: rgba(255,255,255,.95);
+  border: 5px dashed var(--main);
+  font-size: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 0 rgba(0,0,0,.16);
+  transition: .15s;
+}
+
+#basket.over {
+  background: var(--yellow);
+  border-color: #d49b00;
+  transform: scale(1.06);
+  box-shadow: 0 0 25px var(--yellow);
+}
+
+#basket:focus-visible { outline: 4px solid orange; }
+
+#basketLabel { font-weight: bold; }
+
+#cursor {
+  display: none;
+  position: fixed;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 3px solid white;
+  background: rgba(88,70,218,.65);
+  box-shadow: 0 0 0 2px rgba(0,0,0,.2);
+  pointer-events: none;
+  z-index: 20;
+  transform: translate(-50%,-50%);
+}
+
+#cursor.pinching {
+  background: rgba(255,220,0,.9);
+  border-color: white;
+  width: 35px;
+  height: 35px;
+}
+
+#floating {
+  display: none;
+  position: fixed;
+  z-index: 19;
+  pointer-events: none;
+  padding: 10px 15px;
+  background: white;
+  border: 3px solid var(--main);
+  border-radius: 15px;
+  font-weight: bold;
+  box-shadow: var(--shadow);
+  transform: translate(-50%,-50%);
+}
+
+.camera-status {
+  position: fixed;
+  top: 15px;
+  right: 15px;
+  z-index: 5;
+  padding: 8px 13px;
+  border-radius: 20px;
+  background: white;
+  font-size: 14px;
+}
+
+.dot {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: orange;
+  margin-right: 6px;
+}
+
+.dot.found { background: #17b968; }
+
+#practiceStatus {
+  font-size: 22px;
+  font-weight: bold;
+  margin: 25px 0;
+}
+
+.practice-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.result-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.stat {
+  background: #f0f0fa;
+  border-radius: 15px;
+  padding: 15px;
+}
+
+.stat strong { display: block; font-size: 25px; }
+
+dialog {
+  border: 0;
+  border-radius: 24px;
+  padding: 28px;
+  width: min(90%, 520px);
+  box-shadow: 0 15px 60px #0005;
+  line-height: 1.7;
+}
+
+dialog::backdrop { background: #0008; }
+
+#toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  background: white;
+  padding: 12px 20px;
+  border-radius: 15px;
+  box-shadow: var(--shadow);
+  display: none;
+}
+
+@media(max-width:430px) {
+  .screen { padding: 14px; }
+  .home-card, .result-card, .practice-card { padding: 22px 16px; }
+  .choices { gap: 10px; }
+  .choice { padding: 12px 5px; font-size: 16px; min-height: 85px; }
+  .choice .letter { width: 29px; height: 29px; }
+  .hud { justify-content: center; }
+  #basket { width: 230px; }
+  .question-card { padding: 17px; }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- =========================
+     แก้ตรงนี้: ข้อมูลเกม
+========================== -->
+<script>
+const CONFIG = {
+  title: "ตะกร้าคณิตคิดไว",
+  subject: "ความน่าจะเป็น",
+  timeLimit: 120,
+  scoreCorrect: 10,
+  scoreWrong: -10
+};
+
+// =================================
+// แก้ตรงนี้: เพิ่มหรือเปลี่ยนโจทย์ได้
+// answer: 0 = ก, 1 = ข
+// =================================
+const QUESTIONS = [
+  {
+    q: "โยนเหรียญ 1 เหรียญ โอกาสออกหัวเท่าใด?",
+    choices: ["1/2", "1/4"],
+    answer: 0
+  },
+  {
+    q: "ทอยลูกเต๋า 1 ลูก โอกาสได้เลข 6 เท่าใด?",
+    choices: ["1/2", "1/6"],
+    answer: 1
+  },
+  {
+    q: "ในถุงมีลูกบอลสีแดง 2 ลูก สีน้ำเงิน 2 ลูก โอกาสหยิบสีแดง?",
+    choices: ["1/2", "1/4"],
+    answer: 0
+  },
+  {
+    q: "ทอยลูกเต๋า 1 ลูก โอกาสได้เลขคู่?",
+    choices: ["1/3", "1/2"],
+    answer: 1
+  },
+  {
+    q: "โยนเหรียญ 2 เหรียญ โอกาสออกหัวทั้งสองเหรียญ?",
+    choices: ["1/4", "1/2"],
+    answer: 0
+  }
+];
+</script>
+
+<section id="home" class="screen active">
+  <div class="home-card">
+    <div class="home-icon">🧺</div>
+    <h1 id="gameTitle"></h1>
+    <p id="gameSubject"></p>
+    <p>ใช้มือหยิบคำตอบ แล้วนำไปปล่อยลงในตะกร้าให้ถูกต้อง!</p>
+    <p>มีทั้งหมด <b id="totalQuestions"></b> ข้อ</p>
+
+    <div class="home-buttons">
+      <button class="primary" id="cameraStart">📷 เปิดกล้องเล่น AR</button>
+      <button class="secondary" id="mouseStart">🖱️ ใช้เมาส์หรือจอสัมผัสแทน</button>
+      <button class="link-btn" id="rulesBtn">วิธีเล่น ?</button>
+    </div>
+    <p id="homeMessage" role="status"></p>
+  </div>
+</section>
+
+<section id="practice" class="screen">
+  <div class="practice-card">
+    <div style="font-size:60px">🖐️</div>
+    <h2>ฝึกใช้งานมือก่อนเริ่ม</h2>
+    <p id="practiceStatus" role="status">ยกมือให้กล้องเห็น</p>
+    <div class="practice-actions">
+      <button class="primary" id="skipPractice">ข้ามการฝึก</button>
+      <button class="secondary" id="closeCamera">ปิดกล้อง</button>
+    </div>
+  </div>
+</section>
+
+<section id="game" class="screen">
+  <video id="camera" autoplay playsinline muted></video>
+
+  <div class="camera-status" id="cameraStatus">
+    <span class="dot" id="cameraDot"></span>
+    <span id="cameraStatusText">กำลังหามือ</span>
+  </div>
+
+  <div class="game-overlay">
+    <div class="hud">
+      <div class="badge">
+        <span role="timer" id="timerText">120 วินาที</span>
+        <div class="timer-track"><div id="timerBar"></div></div>
+      </div>
+      <div class="badge" id="questionCount">ข้อ 1 / 5</div>
+      <div class="badge">คะแนน <span id="scoreText">0</span></div>
+    </div>
+
+    <div class="question-card">
+      <div style="color:var(--main);font-weight:bold">โจทย์คำถาม</div>
+      <div id="questionText"></div>
+    </div>
+
+    <div class="choices" id="choices"></div>
+
+    <div class="basket-area">
+      <div id="basket" role="button" tabindex="0" aria-label="ตะกร้าส่งคำตอบ">🧺</div>
+      <div id="basketLabel">ปล่อยคำตอบลงในตะกร้า</div>
+    </div>
+  </div>
+</section>
+
+<section id="result" class="screen">
+  <div class="result-card">
+    <div style="font-size:65px">🏆</div>
+    <h1>จบเกมแล้ว!</h1>
+    <h2 id="performance"></h2>
+    <div class="result-stats">
+      <div class="stat">คะแนนรวม<strong id="finalScore">0</strong></div>
+      <div class="stat">เวลาที่ใช้<strong id="usedTime">0</strong></div>
+      <div class="stat">ตอบถูก<strong id="correctCount">0</strong></div>
+      <div class="stat">ตอบผิด<strong id="wrongCount">0</strong></div>
+      <div class="stat">ความแม่นยำ<strong id="accuracy">0%</strong></div>
+      <div class="stat">จำนวนข้อ<strong id="answeredCount">0</strong></div>
+    </div>
+    <button class="primary" id="againBtn">🔄 เล่นอีกครั้ง</button>
+    <br><br>
+    <button class="secondary" id="homeBtn">กลับหน้าแรก</button>
+  </div>
+</section>
+
+<div id="cursor"></div>
+<div id="floating"></div>
+<div id="toast" role="status"></div>
+
+<dialog id="rules">
+  <h2>📖 วิธีเล่น</h2>
+  <b>1. โหมดกล้อง AR</b>
+  <p>ยกมือให้กล้องเห็น ชี้ไปที่ตัวเลือก จีบนิ้วเพื่อหยิบ เลื่อนมือไปที่ตะกร้า แล้วคลายนิ้วเพื่อส่งคำตอบ</p>
+
+  <b>2. โหมดเมาส์ / จอสัมผัส</b>
+  <p>กดค้างที่คำตอบ ลากไปปล่อยในตะกร้า หากปล่อยนอกตะกร้าจะไม่ได้คะแนน</p>
+
+  <b>3. โหมดคีย์บอร์ด</b>
+  <p>กด Tab เลือกคำตอบ กด Enter เพื่อหยิบ และ Enter อีกครั้งเพื่อวาง กด Esc เพื่อยกเลิก</p>
+
+  <hr>
+  <b>กติกาคะแนน</b>
+  <p>ตอบถูก +<span id="ruleGood"></span> คะแนน</p>
+  <p>ตอบผิด <span id="ruleBad"></span> คะแนน</p>
+  <p>ปล่อยนอกตะกร้า = 0 คะแนน</p>
+  <p>สุ่มตำแหน่งตัวเลือกทุกข้อ และเกมจบเมื่อครบทุกข้อหรือหมดเวลา</p>
+
+  <button class="primary" id="closeRules">เข้าใจแล้ว</button>
+</dialog>
+
+<script async src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+
+<script>
+// ===============================
+// DOM และสถานะเกม
+// ===============================
+const $ = id => document.getElementById(id);
+
+const screens = document.querySelectorAll(".screen");
+const video = $("camera");
+const cursor = $("cursor");
+const floating = $("floating");
+const basket = $("basket");
+
+let score = 0;
+let correct = 0;
+let wrong = 0;
+let index = 0;
+let order = [];
+let startTime = 0;
+let remaining = CONFIG.timeLimit;
+let timerInterval = null;
+let gameRunning = false;
+let gameMode = "mouse";
+
+let stream = null;
+let hands = null;
+let rafId = null;
+let processing = false;
+let handFoundAt = 0;
+let lastHandAt = 0;
+let pinch = false;
+let pinchingReady = true;
+let holding = false;
+let selected = null;
+let handX = 0;
+let handY = 0;
+let practiceStep = 0;
+let lastPracticePinch = false;
+let keyboardHolding = false;
+let pointerHolding = false;
+let activePointer = null;
+let dragElement = null;
+
+$("gameTitle").textContent = CONFIG.title;
+$("gameSubject").textContent = "หัวข้อ: " + CONFIG.subject;
+$("totalQuestions").textContent = QUESTIONS.length;
+$("ruleGood").textContent = CONFIG.scoreCorrect;
+$("ruleBad").textContent = CONFIG.scoreWrong;
+
+function showScreen(id) {
+  screens.forEach(s => s.classList.remove("active"));
+  $(id).classList.add("active");
+}
+
+function toast(message) {
+  $("toast").textContent = message;
+  $("toast").style.display = "block";
+  setTimeout(() => $("toast").style.display = "none", 1800);
+}
+
+// ===============================
+// กล้อง
+// ===============================
+async function openCamera() {
+  $("cameraStart").disabled = true;
+  $("cameraStart").textContent = "กำลังเปิดกล้อง…";
+  $("homeMessage").textContent = "กำลังขออนุญาตใช้กล้อง";
+
+  try {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      throw new Error("BROWSER");
+    }
+
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: {
+        facingMode: "user",
+        width: { ideal: 1280 },
+        height: { ideal: 720 }
+      },
+      audio: false
+    });
+
+    video.srcObject = stream;
+    await video.play();
+
+    if (!window.Hands) {
+      throw new Error("MEDIAPIPE");
+    }
+
+    hands = new Hands({
+      locateFile: f =>
+        "https://cdn.jsdelivr.net/npm/@mediapipe/hands/" + f
+    });
+
+    hands.setOptions({
+      maxNumHands: 1,
+      modelComplexity: 1,
+      minDetectionConfidence: 0.6,
+      minTrackingConfidence: 0.5
+    });
+
+    hands.onResults(results => {
+      if (results.multiHandLandmarks?.length) {
+        const lm = results.multiHandLandmarks[0];
+        const thumb = lm[4];
+        const finger = lm[8];
+
+        const x = (thumb.x + finger.x) / 2;
+        const y = (thumb.y + finger.y) / 2;
+
+        const handSize = Math.hypot(
+          lm[0].x - lm[9].x,
+          lm[0].y - lm[9].y
+        );
+
+        const distance = Math.hypot(
+          thumb.x - finger.x,
+          thumb.y - finger.y
+        );
+
+        const ratio = distance / Math.max(handSize, .001);
+
+        if (ratio < .30) pinch = true;
+        if (ratio > .45) pinch = false;
+
+        onHand(x, y, pinch);
+      } else {
+        if (lastHandAt && Date.now() - lastHandAt > 500) {
+          if (holding) cancelHold();
+          pinch = false;
+          pinchingReady = true;
+          cursor.style.display = "none";
+          $("cameraDot").classList.remove("found");
+          $("cameraStatusText").textContent = "กำลังหามือ";
+          lastHandAt = 0;
+        }
+      }
+    });
+
+    showScreen("practice");
+    startTracking();
+
+  } catch (error) {
+    stopCamera();
+
+    $("homeMessage").textContent =
+      error.name === "NotAllowedError"
+        ? "คุณยังไม่ได้อนุญาตกล้อง กรุณากดอนุญาตในเบราว์เซอร์"
+        : error.message === "BROWSER"
+        ? "กรุณาเปิดเว็บผ่าน HTTPS หรือ localhost และใช้เบราว์เซอร์ที่รองรับกล้อง"
+        : "ไม่สามารถเปิดระบบตรวจจับมือได้ สามารถใช้เมาส์หรือจอสัมผัสแทนได้";
+
+    showScreen("home");
+  } finally {
+    $("cameraStart").disabled = false;
+    $("cameraStart").textContent = "📷 เปิดกล้องเล่น AR";
+  }
+}
+
+function stopCamera() {
+  if (rafId) cancelAnimationFrame(rafId);
+  rafId = null;
+
+  if (stream) {
+    stream.getTracks().forEach(t => t.stop());
+  }
+
+  stream = null;
+  video.srcObject = null;
+
+  if (hands) {
+    try { hands.close(); } catch(e) {}
+  }
+
+  hands = null;
+  processing = false;
+  holding = false;
+  pinch = false;
+  pinchingReady = true;
+  cursor.style.display = "none";
+  floating.style.display = "none";
+}
+
+function startTracking() {
+  async function loop() {
+    if (!stream || !hands) return;
+
+    if (video.readyState >= 2 && !processing) {
+      processing = true;
+      try {
+        await hands.send({ image: video });
+      } catch(e) {
+        $("cameraStatusText").textContent = "ระบบตรวจจับมือมีปัญหา";
+      }
+      processing = false;
+    }
+
+    if (stream) rafId = requestAnimationFrame(loop);
+  }
+  loop();
+}
+
+// ===============================
+// คำนวณพิกัด object-fit: cover
+// ===============================
+function screenPoint(x, y) {
+  const rect = video.getBoundingClientRect();
+  const vw = video.videoWidth;
+  const vh = video.videoHeight;
+
+  const scale = Math.max(rect.width / vw, rect.height / vh);
+  const displayW = vw * scale;
+  const displayH = vh * scale;
+
+  const offsetX = (displayW - rect.width) / 2;
+  const offsetY = (displayH - rect.height) / 2;
+
+  // กลับด้าน x ให้ตรงกับภาพกระจก
+  const mirroredX = 1 - x;
+
+  return {
+    x: rect.left + mirroredX * displayW - offsetX,
+    y: rect.top + y * displayH - offsetY
+  };
+}
+
+// ===============================
+// จุดเชื่อมต่อ Hand Tracking
+// เกมรับเฉพาะพิกัดและสถานะจีบนิ้ว
+// ===============================
+function onHand(x, y, isPinching) {
+  const now = Date.now();
+  lastHandAt = now;
+
+  const p = screenPoint(x, y);
+
+  if (!handFoundAt) handFoundAt = now;
+
+  handX += (p.x - handX) * .35;
+  handY += (p.y - handY) * .35;
+
+  cursor.style.display = "block";
+  cursor.style.left = handX + "px";
+  cursor.style.top = handY + "px";
+  cursor.classList.toggle("pinching", isPinching);
+
+  $("cameraDot").classList.add("found");
+  $("cameraStatusText").textContent = "พบมือแล้ว";
+
+  if ($("practice").classList.contains("active")) {
+    updatePractice(isPinching);
+    return;
+  }
+
+  if (!$("game").classList.contains("active") || !gameRunning) return;
+
+  updateHover(handX, handY);
+
+  if (isPinching && !holding && pinchingReady) {
+    const target = document.elementFromPoint(handX, handY);
+    const choice = target?.closest(".choice");
+
+    if (choice) {
+      selected = choice;
+      holding = true;
+      pinchingReady = false;
+      selected.classList.add("selected");
+      floating.textContent = choice.dataset.text;
+      floating.style.display = "block";
+    } else if (target?.closest("#againBtn")) {
+      // ปุ่มหน้าสรุปจัดการแยก
+    }
+  }
+
+  if (holding) {
+    floating.style.left = handX + "px";
+    floating.style.top = handY + "px";
+    basket.classList.toggle("over", isInsideBasket(handX, handY));
+  }
+
+  if (!isPinching && holding) {
+    const inside = isInsideBasket(handX, handY);
+    if (inside) submitAnswer(Number(selected.dataset.index));
+    else cancelHold();
+
+    pinchingReady = true;
+  }
+
+  if (!isPinching) pinchingReady = true;
+}
+
+function updatePractice(isPinching) {
+  if (practiceStep === 0) {
+    $("practiceStatus").textContent = "ลองจีบนิ้ว";
+    practiceStep = 1;
+  } else if (practiceStep === 1 && isPinching) {
+    $("practiceStatus").textContent = "ลองคลายนิ้ว";
+    practiceStep = 2;
+  } else if (practiceStep === 2 && !isPinching) {
+    $("practiceStatus").textContent = "พร้อมแล้ว! เริ่มเกม";
+    practiceStep = 3;
+    setTimeout(() => {
+      if ($("practice").classList.contains("active")) startGame("camera");
+    }, 800);
+  }
+}
+
+// ===============================
+// เริ่มเกมและจัดคำตอบ
+// ===============================
+function startGame(mode) {
+  gameMode = mode;
+  score = correct = wrong = index = 0;
+  remaining = CONFIG.timeLimit;
+  startTime = Date.now();
+  gameRunning = true;
+  order = QUESTIONS.map((_, i) => i);
+
+  showScreen("game");
+  $("game").classList.toggle("camera-mode", mode === "camera");
+  $("cameraStatus").style.display = mode === "camera" ? "block" : "none";
+
+  holding = false;
+  selected = null;
+  pinchingReady = !pinch;
+  keyboardHolding = false;
+  pointerHolding = false;
+
+  renderQuestion();
+  updateHUD();
+
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    remaining--;
+    updateHUD();
+    if (remaining <= 0) endGame();
+  }, 1000);
+}
+
+function renderQuestion() {
+  if (index >= QUESTIONS.length) {
+    endGame();
+    return;
+  }
+
+  const q = QUESTIONS[index];
+  const choices = q.choices.map((text, i) => ({
+    text, answer: i
+  }));
+
+  if (Math.random() > .5) choices.reverse();
+
+  $("questionText").textContent = q.q;
+  $("choices").innerHTML = "";
+
+  choices.forEach((choice, position) => {
+    const btn = document.createElement("button");
+    btn.className = "choice";
+    btn.dataset.index = choice.answer;
+    btn.dataset.text = choice.text;
+    btn.innerHTML =
+      `<span class="letter">${choice.answer === 0 ? "ก" : "ข"}</span>`;
+    btn.append(document.createTextNode(choice.text));
+
+    // Pointer Events สำหรับเมาส์และจอสัมผัส
+    btn.addEventListener("pointerdown", e => {
+      if (gameMode === "camera") return;
+      e.preventDefault();
+      if (!gameRunning || holding) return;
+
+      activePointer = e.pointerId;
+      btn.setPointerCapture(e.pointerId);
+      selected = btn;
+      holding = pointerHolding = true;
+      btn.classList.add("selected");
+      floating.textContent = choice.text;
+      floating.style.display = "block";
+      moveFloating(e.clientX, e.clientY);
+    });
+
+    btn.addEventListener("pointermove", e => {
+      if (pointerHolding && activePointer === e.pointerId) {
+        moveFloating(e.clientX, e.clientY);
+        basket.classList.toggle("over",
+          isInsideBasket(e.clientX, e.clientY));
+      }
+    });
+
+    btn.addEventListener("pointerup", e => {
+      if (!pointerHolding || activePointer !== e.pointerId) return;
+      const inside = isInsideBasket(e.clientX, e.clientY);
+      pointerHolding = false;
+      if (inside) submitAnswer(choice.answer);
+      else cancelHold();
+      activePointer = null;
+    });
+
+    btn.addEventListener("pointercancel", cancelHold);
+
+    $("choices").appendChild(btn);
+  });
+
+  $("questionCount").textContent =
+    `ข้อ ${index + 1} / ${QUESTIONS.length}`;
+}
+
+function moveFloating(x, y) {
+  floating.style.left = x + "px";
+  floating.style.top = y + "px";
+}
+
+function isInsideBasket(x, y) {
+  const r = basket.getBoundingClientRect();
+  return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+}
+
+function updateHover(x, y) {
+  document.querySelectorAll(".choice").forEach(btn => {
+    btn.classList.remove("hovered");
+  });
+
+  const target = document.elementFromPoint(x, y);
+  const choice = target?.closest(".choice");
+  if (choice && !holding) choice.classList.add("hovered");
+}
+
+function cancelHold() {
+  holding = false;
+  pointerHolding = false;
+  selected?.classList.remove("selected");
+  selected = null;
+  floating.style.display = "none";
+  basket.classList.remove("over");
+  toast("ยกเลิกการหยิบ");
+}
+
+// ===============================
+// ระบบตรวจคำตอบและคิดคะแนน
+// ทุกโหมดใช้ฟังก์ชันเดียวกัน
+// ===============================
+function submitAnswer(answer) {
+  if (!gameRunning) return;
+
+  const q = QUESTIONS[index];
+
+  if (answer === q.answer) {
+    score += CONFIG.scoreCorrect;
+    correct++;
+    toast("✅ ตอบถูก! +" + CONFIG.scoreCorrect);
+  } else {
+    score += CONFIG.scoreWrong;
+    wrong++;
+    toast("❌ ตอบผิด " + CONFIG.scoreWrong);
+  }
+
+  holding = false;
+  pointerHolding = false;
+  selected = null;
+  floating.style.display = "none";
+  basket.classList.remove("over");
+
+  index++;
+
+  if (index >= QUESTIONS.length) {
+    setTimeout(endGame, 500);
+  } else {
+    renderQuestion();
+    updateHUD();
+  }
+}
+
+function updateHUD() {
+  $("scoreText").textContent = score;
+  $("timerText").textContent = remaining + " วินาที";
+
+  const percent = Math.max(0, remaining / CONFIG.timeLimit * 100);
+  $("timerBar").style.width = percent + "%";
+  $("timerBar").classList.toggle("low", remaining <= 20);
+}
+
+function endGame() {
+  if (!gameRunning) return;
+  gameRunning = false;
+  clearInterval(timerInterval);
+  cancelHold();
+
+  const used = Math.min(
+    CONFIG.timeLimit,
+    Math.floor((Date.now() - startTime) / 1000)
+  );
+
+  const total = correct + wrong;
+  const accuracy = total ? Math.round(correct / total * 100) : 0;
+
+  $("finalScore").textContent = score;
+  $("usedTime").textContent = used + " วินาที";
+  $("correctCount").textContent = correct;
+  $("wrongCount").textContent = wrong;
+  $("accuracy").textContent = accuracy + "%";
+  $("answeredCount").textContent = total;
+
+  $("performance").textContent =
+    accuracy >= 80 ? "🌟 ยอดเยี่ยม!" :
+    accuracy >= 50 ? "👍 ทำได้ดี!" :
+    "💪 พยายามอีกครั้งนะ!";
+
+  showScreen("result");
+  $("cameraStatus").style.display = "none";
+  cursor.style.display = "none";
+}
+
+// ===============================
+// คีย์บอร์ด
+// Tab เลือก / Enter หยิบและวาง / Esc ยกเลิก
+// ===============================
+document.addEventListener("keydown", e => {
+  if (!$("game").classList.contains("active") || !gameRunning) return;
+  if (gameMode === "camera") return;
+
+  const choices = [...document.querySelectorAll(".choice")];
+
+  if (e.key === "Enter") {
+    if (e.target === basket) return;
+    e.preventDefault();
+
+    if (!keyboardHolding) {
+      const active = document.activeElement;
+      if (active?.classList.contains("choice")) {
+        selected = active;
+        holding = keyboardHolding = true;
+        active.classList.add("selected");
+        floating.textContent = active.dataset.text;
+        floating.style.display = "block";
+        moveFloating(window.innerWidth / 2, window.innerHeight / 2);
+      }
+    } else {
+      submitAnswer(Number(selected.dataset.index));
+    }
+  }
+
+  if (e.key === "Escape" && keyboardHolding) {
+    keyboardHolding = false;
+    cancelHold();
+  }
+});
+
+// ===============================
+// ปุ่มและหน้าจอ
+// ===============================
+$("cameraStart").onclick = openCamera;
+
+$("mouseStart").onclick = () => {
+  stopCamera();
+  startGame("mouse");
+};
+
+$("skipPractice").onclick = () => startGame("camera");
+
+$("closeCamera").onclick = () => {
+  stopCamera();
+  showScreen("home");
+  $("homeMessage").textContent = "ปิดกล้องแล้ว";
+};
+
+$("againBtn").onclick = () => {
+  if (gameMode === "camera" && stream) {
+    startGame("camera");
+  } else {
+    startGame("mouse");
+  }
+};
+
+$("homeBtn").onclick = () => {
+  gameRunning = false;
+  clearInterval(timerInterval);
+  stopCamera();
+  showScreen("home");
+};
+
+$("rulesBtn").onclick = () => $("rules").showModal();
+$("closeRules").onclick = () => $("rules").close();
+
+basket.onclick = () => {
+  if (keyboardHolding && selected) {
+    submitAnswer(Number(selected.dataset.index));
+  }
+};
+
+</script>
+</body>
+</html>
